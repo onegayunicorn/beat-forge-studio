@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Beat Forge Studio",
+  "short_name": "Beat Forge",
+  "description": "Make beats, shape melodies, talk through music ideas, and export from a voice-enabled studio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111411",
+  "theme_color": "#c7f36b",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any 192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

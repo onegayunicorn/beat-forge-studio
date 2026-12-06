@@ -1,0 +1,1054 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><link rel="preload" href="_miniapp/i18n/manifest.json" as="fetch" type="application/json" crossorigin="anonymous">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111411">
+  <title>Beat Forge</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./app-icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" data-i18n-aria-label="app.home" aria-label="Beat Forge home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span><strong data-i18n="app.name">Beat Forge</strong><small data-i18n="app.edition">STUDIO EDITION</small></span>
+      </a>
+      <div class="transport" data-i18n-aria-label="controls.transport" aria-label="Transport controls">
+        <button id="playButton" class="transport-button primary" type="button" aria-pressed="false">
+          <span class="play-icon" aria-hidden="true"></span><span id="playLabel">Play</span>
+        </button>
+        <button id="stopButton" class="transport-button" type="button"><span class="stop-icon" aria-hidden="true"></span><span data-i18n="controls.stop">Stop</span></button>
+        <div class="tempo-control">
+          <label for="tempo" data-i18n="controls.bpm">BPM</label>
+          <input id="tempo" type="number" min="60" max="180" value="112" inputmode="numeric" data-i18n-aria-label="controls.bpmLabel" aria-label="Beats per minute">
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="audioStatus" class="status-dot"><span></span><span data-i18n="status.ready">Audio ready</span></span>
+        <button id="saveButton" class="icon-button" type="button" aria-label="Save pattern"><span class="save-icon" aria-hidden="true"></span></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="app-page app-page-beat active" id="page-beat" data-app-page="beat" aria-labelledby="pageBeatTitle">
+        <div class="page-toolbar">
+          <div class="page-toolbar-title"><p class="section-kicker" data-i18n="navigation.pageKicker">PAGE</p><h2 id="pageBeatTitle" data-i18n="navigation.titles.beat">Beat Studio</h2></div>
+          <div class="page-window-actions">
+            <label class="page-float-toggle"><input type="checkbox" data-float-toggle="beat" aria-controls="page-beat"><span data-i18n="navigation.floatLabel">Float this page over other pages</span></label>
+            <button class="page-close-button" type="button" data-page-close="beat" hidden="" data-i18n="navigation.closeWindow">Close window</button>
+          </div>
+        </div>
+      <section class="hero-row">
+        <div>
+          <p class="eyebrow" data-i18n="app.eyebrow">LIVE BEAT WORKSTATION</p>
+          <h1 data-i18n="app.title">Make the room move.</h1>
+          <p class="hero-copy" data-i18n="app.subtitle">Shape a beat, perform the pads, and turn a loop into a track.</p>
+        </div>
+        <div class="pattern-meta">
+          <span class="live-pill"><span></span><span data-i18n="status.live">LIVE PATTERN</span></span>
+          <span id="stepReadout">01 / 16</span>
+        </div>
+      </section>
+
+      <div class="studio-grid">
+        <section class="panel sequencer-panel" aria-labelledby="sequencerHeading">
+          <div class="panel-heading">
+            <div><p class="section-kicker" data-i18n="sequencer.kicker">SEQUENCER</p><h2 id="sequencerHeading" data-i18n="sequencer.title">Pattern grid</h2></div>
+            <div class="panel-tools">
+              <label class="select-wrap" for="kitSelect"><span data-i18n="sequencer.kit">Kit</span><select id="kitSelect"><option value="neon" data-i18n="kits.neon">Neon Club</option><option value="dust" data-i18n="kits.dust">Dusty Tape</option><option value="pulse" data-i18n="kits.pulse">Pulse Lab</option></select></label>
+              <button id="clearButton" class="text-button" type="button" data-i18n="controls.clear">Clear</button>
+            </div>
+          </div>
+          <div class="timeline" id="timeline" aria-hidden="true"></div>
+          <div id="sequencer" class="sequencer" role="grid" data-i18n-aria-label="sequencer.ariaLabel" aria-label="16 step beat sequencer"></div>
+          <div class="sequencer-footer"><span data-i18n="sequencer.hint">Tap a step to build your loop</span><span class="shortcut"><kbd>Space</kbd> <span data-i18n="sequencer.shortcut">play / pause</span></span></div>
+        </section>
+
+        <section class="panel pads-panel" aria-labelledby="padsHeading">
+          <div class="panel-heading"><div><p class="section-kicker" data-i18n="pads.kicker">PERFORMANCE</p><h2 id="padsHeading" data-i18n="pads.title">Trigger pads</h2></div><span class="round-count" id="padCount">0 / 8</span></div>
+          <div id="pads" class="pads" role="group" data-i18n-aria-label="pads.ariaLabel" aria-label="Performance pads"></div>
+          <div class="pad-footer"><span class="key-hint"><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd></span><span data-i18n="pads.hint">or tap to play</span></div>
+        </section>
+      </div>
+
+      <div class="bottom-grid">
+        <section class="panel mixer-panel" aria-labelledby="mixerHeading">
+          <div class="panel-heading"><div><p class="section-kicker" data-i18n="mixer.kicker">MIXER</p><h2 id="mixerHeading" data-i18n="mixer.title">Shape the energy</h2></div><span class="meter-label" data-i18n="mixer.master">MASTER</span></div>
+          <div class="mixer-controls">
+            <label class="fader"><span><span data-i18n="mixer.kick">Kick</span><output id="kickValue">82%</output></span><input id="kickLevel" type="range" min="0" max="100" value="82" orient="vertical" data-i18n-aria-label="mixer.kickLabel" aria-label="Kick volume"></label>
+            <label class="fader"><span><span data-i18n="mixer.snare">Snare</span><output id="snareValue">68%</output></span><input id="snareLevel" type="range" min="0" max="100" value="68" orient="vertical" data-i18n-aria-label="mixer.snareLabel" aria-label="Snare volume"></label>
+            <label class="fader"><span><span data-i18n="mixer.hat">Hat</span><output id="hatValue">54%</output></span><input id="hatLevel" type="range" min="0" max="100" value="54" orient="vertical" data-i18n-aria-label="mixer.hatLabel" aria-label="Hi-hat volume"></label>
+            <label class="fader"><span><span data-i18n="mixer.bass">Bass</span><output id="bassValue">63%</output></span><input id="bassLevel" type="range" min="0" max="100" value="63" orient="vertical" data-i18n-aria-label="mixer.bassLabel" aria-label="Bass volume"></label>
+            <label class="fader master-fader"><span><span data-i18n="mixer.masterLevel">Master</span><output id="masterValue">78%</output></span><input id="masterLevel" type="range" min="0" max="100" value="78" orient="vertical" data-i18n-aria-label="mixer.masterLabel" aria-label="Master volume"></label>
+            <div class="mixer-meter" data-i18n-aria-label="mixer.outputLabel" aria-label="Output level"><span id="meterFill"></span></div>
+          </div>
+        </section>
+
+        <section class="panel groove-panel" aria-labelledby="grooveHeading">
+          <div class="panel-heading"><div><p class="section-kicker" data-i18n="groove.kicker">GROOVE</p><h2 id="grooveHeading" data-i18n="groove.title">Feel the pocket</h2></div><span id="swingValue">54%</span></div>
+          <label class="wide-range" for="swing"><span><span data-i18n="groove.swing">Swing</span><span data-i18n="groove.loose">tight       loose</span></span><input id="swing" type="range" min="0" max="100" value="54"></label>
+          <div class="wave-card"><canvas id="waveform" width="600" height="120" data-i18n-aria-label="groove.waveLabel" aria-label="Animated audio waveform"></canvas><span data-i18n="groove.wave">WAVEFORM MONITOR</span></div>
+          <div class="groove-actions"><button id="randomizeButton" class="outline-button" type="button" data-i18n="controls.randomize">Randomize</button><button id="demoButton" class="accent-button" type="button" data-i18n="controls.loadDemo">Load demo</button></div>
+        </section>
+      </div>
+
+      <section class="library-strip" aria-labelledby="libraryHeading">
+        <div><p class="section-kicker" data-i18n="library.kicker">YOUR PATTERNS</p><h2 id="libraryHeading" data-i18n="library.title">Saved sessions</h2></div>
+        <div id="savedPatterns" class="saved-patterns"></div>
+      </section>
+
+      </section>
+
+      <section class="app-page" id="page-music" data-app-page="music" aria-labelledby="pageMusicTitle" hidden="">
+        <div class="page-toolbar">
+          <div class="page-toolbar-title"><p class="section-kicker" data-i18n="navigation.pageKicker">PAGE</p><h2 id="pageMusicTitle" data-i18n="navigation.titles.music">Music Matrix</h2></div>
+          <div class="page-window-actions">
+            <label class="page-float-toggle"><input type="checkbox" data-float-toggle="music" aria-controls="page-music"><span data-i18n="navigation.floatLabel">Float this page over other pages</span></label>
+            <button class="page-close-button" type="button" data-page-close="music" hidden="" data-i18n="navigation.closeWindow">Close window</button>
+          </div>
+        </div>
+
+      <section class="matrix-lab" id="matrixLab" aria-labelledby="matrixHeading">
+        <div class="matrix-lab-heading">
+          <div>
+            <p class="section-kicker" data-i18n="matrix.kicker">MUSIC MATRIX</p>
+            <h2 id="matrixHeading" data-i18n="matrix.title">Remix the blueprint</h2>
+            <p class="matrix-intro" data-i18n="matrix.subtitle">Blend production traits, bring in your own media, and take every layer with you.</p>
+          </div>
+          <span class="matrix-badge" data-i18n="matrix.badge">LOCAL WORKSPACE</span>
+        </div>
+
+        <div class="matrix-grid">
+          <section class="matrix-card mix-card" aria-labelledby="mixHeading">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker" data-i18n="matrix.mixKicker">ARTIST MIXUPS</p><h3 id="mixHeading" data-i18n="matrix.mixTitle">Choose the DNA</h3></div>
+              <span id="mixRatio" class="round-count">50 / 50</span>
+            </div>
+            <div id="mixCards" class="mix-cards"></div>
+            <div class="mix-sliders">
+              <label for="mixA"><span><span data-i18n="matrix.mixA">Influence A</span><output id="mixAValue">50%</output></span><input id="mixA" type="range" min="0" max="100" value="50" data-i18n-aria-label="matrix.mixALabel" aria-label="Artist mix influence A"></label>
+              <label for="mixB"><span><span data-i18n="matrix.mixB">Influence B</span><output id="mixBValue">50%</output></span><input id="mixB" type="range" min="0" max="100" value="50" data-i18n-aria-label="matrix.mixBLabel" aria-label="Artist mix influence B"></label>
+            </div>
+            <div class="mix-result" aria-live="polite"><span data-i18n="matrix.resultLabel">Current blend</span><strong id="mixResult">Neon Soul × Club Rap</strong><small id="mixDescription">Warm chords with sharp drums.</small></div>
+            <button id="applyMixButton" class="accent-button matrix-action" type="button" data-i18n="matrix.apply">Apply mix to pattern</button>
+          </section>
+
+          <section class="matrix-card media-card" aria-labelledby="mediaHeading">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker" data-i18n="matrix.mediaKicker">MEDIA DESK</p><h3 id="mediaHeading" data-i18n="matrix.mediaTitle">Bring your files</h3></div>
+              <span id="mediaCount" class="round-count">0 FILES</span>
+            </div>
+            <label class="drop-zone" for="mediaInput" id="dropZone">
+              <span class="upload-glyph" aria-hidden="true"></span>
+              <strong data-i18n="matrix.dropTitle">Drop MP3 or MP4 here</strong>
+              <small data-i18n="matrix.dropHint">Files stay in this browser until you download or remove them.</small>
+              <span class="outline-button browse-button" data-i18n="matrix.browse">Browse files</span>
+              <input id="mediaInput" type="file" accept="audio/mpeg,audio/mp3,video/mp4,.mp3,.mp4" multiple="" hidden="" data-i18n-aria-label="matrix.uploadLabel" aria-label="Upload MP3 or MP4 audio and video files">
+            </label>
+            <div id="mediaList" class="media-list"></div>
+          </section>
+        </div>
+
+        <div class="creative-grid" aria-label="Music creation tools" data-i18n-aria-label="matrix.creator.toolsLabel">
+          <section class="matrix-card controls-card" aria-labelledby="musicControlsHeading">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker" data-i18n="matrix.creator.controlKicker">MUSIC DNA</p><h3 id="musicControlsHeading" data-i18n="matrix.creator.controlTitle">Key, scale &amp; groove</h3></div>
+              <span class="round-count" data-i18n="matrix.creator.localBadge">LOCAL</span>
+            </div>
+            <div class="matrix-control-grid">
+              <label class="control-field" for="keySelect"><span data-i18n="matrix.creator.key">Key</span><select id="keySelect" data-i18n-aria-label="matrix.creator.keyLabel" aria-label="Musical key">
+                <option value="C" data-i18n="matrix.creator.keys.c">C</option><option value="Db" data-i18n="matrix.creator.keys.db">C♯ / D♭</option><option value="D" data-i18n="matrix.creator.keys.d">D</option><option value="Eb" data-i18n="matrix.creator.keys.eb">D♯ / E♭</option><option value="E" data-i18n="matrix.creator.keys.e">E</option><option value="F" data-i18n="matrix.creator.keys.f">F</option><option value="Gb" data-i18n="matrix.creator.keys.gb">F♯ / G♭</option><option value="G" data-i18n="matrix.creator.keys.g">G</option><option value="Ab" data-i18n="matrix.creator.keys.ab">G♯ / A♭</option><option value="A" data-i18n="matrix.creator.keys.a">A</option><option value="Bb" data-i18n="matrix.creator.keys.bb">A♯ / B♭</option><option value="B" data-i18n="matrix.creator.keys.b">B</option>
+              </select></label>
+              <label class="control-field" for="scaleSelect"><span data-i18n="matrix.creator.scale">Scale</span><select id="scaleSelect" data-i18n-aria-label="matrix.creator.scaleLabel" aria-label="Musical scale">
+                <option value="minor" data-i18n="matrix.creator.scales.minor">Natural minor</option><option value="major" data-i18n="matrix.creator.scales.major">Major</option><option value="minorPentatonic" data-i18n="matrix.creator.scales.minorPentatonic">Minor pentatonic</option><option value="majorPentatonic" data-i18n="matrix.creator.scales.majorPentatonic">Major pentatonic</option><option value="blues" data-i18n="matrix.creator.scales.blues">Blues</option><option value="dorian" data-i18n="matrix.creator.scales.dorian">Dorian</option><option value="mixolydian" data-i18n="matrix.creator.scales.mixolydian">Mixolydian</option>
+              </select></label>
+              <label class="control-field full-span" for="beatTemplate"><span data-i18n="matrix.creator.template">Beat template</span><select id="beatTemplate" data-i18n-aria-label="matrix.creator.templateLabel" aria-label="Beat template">
+                <option value="boomBap" data-i18n="matrix.creator.templates.boomBap">Boom bap</option><option value="trap" data-i18n="matrix.creator.templates.trap">Trap</option><option value="fourOnFloor" data-i18n="matrix.creator.templates.fourOnFloor">Four on the floor</option><option value="breakbeat" data-i18n="matrix.creator.templates.breakbeat">Breakbeat</option><option value="reggaeton" data-i18n="matrix.creator.templates.reggaeton">Reggaeton</option><option value="halfTime" data-i18n="matrix.creator.templates.halfTime">Half-time</option>
+              </select></label>
+            </div>
+            <button id="applyTemplateButton" class="outline-button wide-action" type="button" data-i18n="matrix.creator.applyTemplate">Load beat template</button>
+            <label class="field-label" for="patternPrompt" data-i18n="matrix.creator.promptLabel">Describe a groove to build locally</label>
+            <textarea id="patternPrompt" rows="2" maxlength="220" data-i18n-placeholder="matrix.creator.patternPromptPlaceholder" placeholder="Try: warm boom bap with loose hats…"></textarea>
+            <button id="localCreateButton" class="accent-button wide-action" type="button" data-i18n="matrix.creator.buildLocal">Build local beat</button>
+            <p id="patternStatus" class="tool-status" role="status" aria-live="polite" data-i18n="matrix.creator.patternReady">Choose a scale and template, or describe a groove.</p>
+          </section>
+
+          <section class="matrix-card youtube-card" aria-labelledby="youtubeHeading">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker" data-i18n="matrix.creator.youtubeKicker">REFERENCE DESK</p><h3 id="youtubeHeading" data-i18n="matrix.creator.youtubeTitle">YouTube inspiration</h3></div>
+              <span class="round-count" data-i18n="matrix.creator.externalBadge">EXTERNAL</span>
+            </div>
+            <form id="youtubeLoadForm" class="tool-form">
+              <label class="field-label" for="youtubeUrl" data-i18n="matrix.creator.youtubeUrlLabel">Paste a video link or ID</label>
+              <div class="inline-controls"><input id="youtubeUrl" type="text" maxlength="300" autocomplete="off" data-i18n-placeholder="matrix.creator.youtubeUrlPlaceholder" placeholder="https://youtu.be/… or 11-character ID"><button class="outline-button" type="submit" data-i18n="matrix.creator.loadVideo">Load</button></div>
+            </form>
+            <form id="youtubeSearchForm" class="tool-form search-form">
+              <label class="field-label" for="youtubeSearchQuery" data-i18n="matrix.creator.youtubeSearchLabel">Search YouTube</label>
+              <div class="inline-controls"><input id="youtubeSearchQuery" type="search" maxlength="120" data-i18n-placeholder="matrix.creator.youtubeSearchPlaceholder" placeholder="Artist, track, or reference sound"><button class="outline-button" type="submit" data-i18n="matrix.creator.search">Search</button></div>
+            </form>
+            <a id="youtubeSearchFallback" class="tool-link" href="#" target="_blank" rel="noopener noreferrer" hidden="" data-i18n="matrix.creator.openSearch">Open YouTube results</a>
+            <div id="youtubePlayerShell" class="youtube-player-shell" hidden=""><iframe id="youtubeFrame" title="YouTube reference player" data-i18n-title="matrix.creator.youtubeFrameTitle" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen=""></iframe></div>
+            <p id="youtubeStatus" class="tool-status" role="status" aria-live="polite" data-i18n="matrix.creator.youtubeHint">Search or load a video when you choose. Playback is embedded from YouTube.</p>
+          </section>
+
+          <section class="matrix-card voice-card" aria-labelledby="voiceHeading">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker" data-i18n="matrix.creator.voiceKicker">VOICE BOOTH</p><h3 id="voiceHeading" data-i18n="matrix.creator.voiceTitle">Speak a music note</h3></div>
+              <span class="round-count" data-i18n="matrix.creator.ttsBadge">TTS</span>
+            </div>
+            <label class="control-field full-span" for="voiceSelect"><span data-i18n="matrix.creator.voiceSelect">Voice</span><select id="voiceSelect" data-i18n-aria-label="matrix.creator.voiceSelectLabel" aria-label="Choose a public voice"><option value="" data-i18n="matrix.creator.chooseVoice">Choose a voice</option></select></label>
+            <label class="field-label" for="voiceText" data-i18n="matrix.creator.voiceTextLabel">Text to speak</label>
+            <textarea id="voiceText" rows="3" maxlength="1200" data-i18n-placeholder="matrix.creator.voiceTextPlaceholder" placeholder="Describe the groove or read a short note aloud…"></textarea>
+            <div class="tool-button-row"><button id="speakButton" class="accent-button" type="button" data-i18n="matrix.creator.speak">Speak</button><button id="stopVoiceButton" class="outline-button" type="button" data-i18n="matrix.creator.stopVoice">Stop voice</button><button id="refreshVoicesButton" class="outline-button" type="button" data-i18n="matrix.creator.refreshVoices">Reload voices</button></div>
+            <p id="voiceStatus" class="tool-status" role="status" aria-live="polite" data-i18n="matrix.creator.voicesLoading">Loading public voices…</p>
+          </section>
+
+          <section class="matrix-card ai-card" aria-labelledby="aiHeading">
+            <div class="panel-heading compact-heading">
+              <div><p class="section-kicker" data-i18n="matrix.creator.aiKicker">AI MUSIC CREATOR</p><h3 id="aiHeading" data-i18n="matrix.creator.aiTitle">Generate an audio idea</h3></div>
+              <span class="round-count" data-i18n="matrix.creator.modelBadge">ACE-STEP</span>
+            </div>
+            <label class="field-label" for="aiPrompt" data-i18n="matrix.creator.aiPromptLabel">Describe your sound</label>
+            <textarea id="aiPrompt" rows="3" maxlength="500" data-i18n-placeholder="matrix.creator.aiPromptPlaceholder" placeholder="A dusty late-night groove with warm bass and crisp hats…"></textarea>
+            <label class="field-label" for="aiLyrics" data-i18n="matrix.creator.lyricsLabel">Optional lyrics (leave blank for instrumental)</label>
+            <textarea id="aiLyrics" rows="2" maxlength="1200" data-i18n-placeholder="matrix.creator.lyricsPlaceholder" placeholder="Add original lyrics, or leave empty for instrumental music."></textarea>
+            <label class="control-field duration-field" for="aiDuration"><span data-i18n="matrix.creator.duration">Preview length</span><select id="aiDuration" data-i18n-aria-label="matrix.creator.durationLabel" aria-label="Generated audio duration"><option value="10" data-i18n="matrix.creator.duration10">10 sec</option><option value="15" data-i18n="matrix.creator.duration15">15 sec</option><option value="30" data-i18n="matrix.creator.duration30">30 sec</option></select></label>
+            <p id="aiCost" class="tool-status cost-note" aria-live="polite"></p>
+            <button id="generateAiButton" class="accent-button wide-action" type="button" data-i18n="matrix.creator.generateAudio">Generate music</button>
+            <audio id="aiAudioPlayer" class="ai-audio-player" controls="" preload="metadata" hidden="" data-i18n-aria-label="matrix.creator.generatedAudioLabel" aria-label="AI-generated music preview player"></audio>
+            <button id="aiDownloadButton" class="outline-button wide-action" type="button" hidden="" data-i18n="matrix.creator.downloadAudio">Download generated audio</button>
+            <p id="aiStatus" class="tool-status" role="status" aria-live="polite" data-i18n="matrix.creator.aiHint">AI generation uses credits. The estimate updates with duration.</p>
+          </section>
+        </div>
+
+        <section class="matrix-card melody-matrix-card" id="melodyMatrix" aria-labelledby="melodyHeading">
+          <div class="panel-heading compact-heading melody-heading">
+            <div>
+              <p class="section-kicker" data-i18n="melody.kicker">MELODY MATRIX</p>
+              <h3 id="melodyHeading" data-i18n="melody.title">Sketch a melody</h3>
+              <p class="melody-intro" data-i18n="melody.subtitle">Edit a 16-step piano roll, inspect its shape, and generate scale-aware phrases.</p>
+            </div>
+            <div class="melody-readouts" aria-live="polite">
+              <span><small data-i18n="melody.keyLabel">KEY</small><strong id="melodyKeyReadout">C</strong></span>
+              <span><small data-i18n="melody.scaleLabel">SCALE</small><strong id="melodyScaleReadout">Natural minor</strong></span>
+              <span><small data-i18n="melody.notesLabel">NOTES</small><strong id="melodyNoteCount">6 notes</strong></span>
+            </div>
+          </div>
+
+          <div class="melody-toolbar">
+            <div class="melody-tabs" role="tablist" data-i18n-aria-label="melody.tabsLabel" aria-label="Melody analysis views">
+              <button class="melody-tab active" type="button" role="tab" aria-selected="true" aria-controls="melodyPanelPiano" data-melody-tab="piano" data-i18n="melody.tabs.piano">Piano roll</button>
+              <button class="melody-tab" type="button" role="tab" aria-selected="false" aria-controls="melodyPanelContour" data-melody-tab="contour" data-i18n="melody.tabs.contour">Contour</button>
+              <button class="melody-tab" type="button" role="tab" aria-selected="false" aria-controls="melodyPanelRhythm" data-melody-tab="rhythm" data-i18n="melody.tabs.rhythm">Rhythm</button>
+              <button class="melody-tab" type="button" role="tab" aria-selected="false" aria-controls="melodyPanelIntervals" data-melody-tab="intervals" data-i18n="melody.tabs.intervals">Intervals</button>
+              <button class="melody-tab" type="button" role="tab" aria-selected="false" aria-controls="melodyPanelGenerate" data-melody-tab="generate" data-i18n="melody.tabs.generate">Generate</button>
+              <button class="melody-tab" type="button" role="tab" aria-selected="false" aria-controls="melodyPanelFormulas" data-melody-tab="formulas" data-i18n="melody.tabs.formulas">Formulas</button>
+            </div>
+            <div class="melody-transport">
+              <button id="melodyPlayButton" class="accent-button" type="button" aria-pressed="false"><span id="melodyPlayLabel"></span></button>
+              <button id="melodyStopButton" class="outline-button" type="button" data-i18n="melody.stopGroove">Stop</button>
+              <button id="melodyMidiButton" class="outline-button" type="button" data-i18n="melody.exportMidi">Export MIDI</button>
+            </div>
+          </div>
+
+          <div class="melody-generation-actions">
+            <button id="melodyGenerateButton" class="accent-button" type="button" data-i18n="melody.generate">Generate melody</button>
+            <button id="melodyArchButton" class="outline-button" type="button" data-i18n="melody.arch">Arch contour</button>
+            <button id="melodyWalkButton" class="outline-button" type="button" data-i18n="melody.walk">Random walk</button>
+            <button id="melodyClearButton" class="text-button" type="button" data-i18n="melody.clear">Clear melody</button>
+          </div>
+
+          <section class="melody-view" id="melodyPanelPiano" role="tabpanel" data-melody-panel="piano" aria-labelledby="melodyHeading">
+            <p class="melody-help" data-i18n="melody.pianoHint">Tap a cell to place or remove a note. Rows span C3–B4; columns are 16th-note steps.</p>
+            <div class="melody-roll-wrap"><div id="melodyPianoRoll" class="melody-piano-roll" role="grid" data-i18n-aria-label="melody.pianoLabel" aria-label="24-pitch by 16-step melody piano roll"></div></div>
+            <div class="melody-roll-legend"><span data-i18n="melody.matrixOnset">M[p,t] = 1 → note onset</span><span id="melodyStatus" role="status" aria-live="polite"></span></div>
+          </section>
+
+          <section class="melody-view" id="melodyPanelContour" role="tabpanel" data-melody-panel="contour" aria-labelledby="melodyHeading" hidden="">
+            <p class="melody-help" data-i18n="melody.contourHint">Contour shows melodic direction independently of the selected key.</p>
+            <svg id="melodyContourSvg" class="melody-contour-svg" viewBox="0 0 800 280" role="img" data-i18n-aria-label="melody.contourLabel" aria-label="Melody pitch contour across sixteen steps"></svg>
+            <div class="melody-metrics">
+              <div><small data-i18n="melody.metrics.direction">Direction changes</small><strong id="melodyDirectionChanges">0</strong></div>
+              <div><small data-i18n="melody.metrics.average">Average interval</small><strong id="melodyAverageInterval">0.0 st</strong></div>
+              <div><small data-i18n="melody.metrics.leap">Maximum leap</small><strong id="melodyMaxLeap">0 st</strong></div>
+              <div><small data-i18n="melody.metrics.range">Pitch range</small><strong id="melodyPitchRange">0 st</strong></div>
+              <div><small data-i18n="melody.metrics.arch">Arch score</small><strong id="melodyArchScore">0.00</strong></div>
+            </div>
+          </section>
+
+          <section class="melody-view" id="melodyPanelRhythm" role="tabpanel" data-melody-panel="rhythm" aria-labelledby="melodyHeading" hidden="">
+            <p class="melody-help" data-i18n="melody.rhythmHint">Toggle steps to add or remove note onsets; the pitch roll stays in sync.</p>
+            <div id="melodyRhythmStrip" class="melody-rhythm-strip" role="group" data-i18n-aria-label="melody.rhythmLabel" aria-label="Toggle the melody's sixteen rhythmic step positions"></div>
+            <div class="melody-metrics melody-rhythm-metrics">
+              <div><small data-i18n="melody.metrics.density">Onset density</small><strong id="melodyDensity">0%</strong></div>
+              <div><small data-i18n="melody.metrics.syncopation">Syncopation index</small><strong id="melodySyncopation">0.00</strong></div>
+              <div><small data-i18n="melody.metrics.ioi">Average inter-onset</small><strong id="melodyIoi">0.0</strong></div>
+            </div>
+          </section>
+
+          <section class="melody-view" id="melodyPanelIntervals" role="tabpanel" data-melody-panel="intervals" aria-labelledby="melodyHeading" hidden="">
+            <p class="melody-help" data-i18n="melody.intervalHint">A compact, transposition-invariant interval transition model. Values are probabilities.</p>
+            <div class="melody-interval-layout">
+              <div id="melodyIntervalMatrix" class="melody-interval-matrix" role="img" data-i18n-aria-label="melody.intervalMatrixLabel" aria-label="Pitch interval transition probability matrix"></div>
+              <div class="melody-interval-sequence"><small data-i18n="melody.intervalSequenceLabel">Current melody intervals</small><strong id="melodyIntervalSequence">—</strong></div>
+            </div>
+          </section>
+
+          <section class="melody-view" id="melodyPanelGenerate" role="tabpanel" data-melody-panel="generate" aria-labelledby="melodyHeading" hidden="">
+            <p class="melody-help" data-i18n="melody.generateHint">Generation blends interval probability, rhythm, contour, and harmony, then applies the selected constraints.</p>
+            <div class="melody-generator-grid">
+              <div class="melody-generator-box">
+                <h4 data-i18n="melody.weightsTitle">Scoring weights</h4>
+                <label class="melody-weight" for="melodyWeightPitch"><span data-i18n="melody.weights.pitch">Pitch probability</span><output id="melodyWeightPitchValue">0.30</output><input id="melodyWeightPitch" type="range" min="0" max="1" step="0.01" value="0.30"></label>
+                <label class="melody-weight" for="melodyWeightRhythm"><span data-i18n="melody.weights.rhythm">Rhythm emphasis</span><output id="melodyWeightRhythmValue">0.25</output><input id="melodyWeightRhythm" type="range" min="0" max="1" step="0.01" value="0.25"></label>
+                <label class="melody-weight" for="melodyWeightContour"><span data-i18n="melody.weights.contour">Contour match</span><output id="melodyWeightContourValue">0.20</output><input id="melodyWeightContour" type="range" min="0" max="1" step="0.01" value="0.20"></label>
+                <label class="melody-weight" for="melodyWeightHarmony"><span data-i18n="melody.weights.harmony">Harmony fit</span><output id="melodyWeightHarmonyValue">0.25</output><input id="melodyWeightHarmony" type="range" min="0" max="1" step="0.01" value="0.25"></label>
+              </div>
+              <div class="melody-generator-box">
+                <h4 data-i18n="melody.constraintsTitle">Generation constraints</h4>
+                <button class="melody-constraint on" type="button" data-melody-constraint="range" aria-pressed="true"><span data-i18n="melody.constraints.range">Keep notes in a comfortable range</span><span aria-hidden="true">✓</span></button>
+                <button class="melody-constraint on" type="button" data-melody-constraint="leap" aria-pressed="true"><span data-i18n="melody.constraints.leap">Prefer stepwise motion</span><span aria-hidden="true">✓</span></button>
+                <button class="melody-constraint on" type="button" data-melody-constraint="cadence" aria-pressed="true"><span data-i18n="melody.constraints.cadence">Resolve the final note</span><span aria-hidden="true">✓</span></button>
+                <button class="melody-constraint on" type="button" data-melody-constraint="scale" aria-pressed="true"><span data-i18n="melody.constraints.scale">Stay in selected scale</span><span aria-hidden="true">✓</span></button>
+                <button class="melody-constraint" type="button" data-melody-constraint="motif" aria-pressed="false"><span data-i18n="melody.constraints.motif">Repeat the first phrase</span><span aria-hidden="true">✓</span></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="melody-view" id="melodyPanelFormulas" role="tabpanel" data-melody-panel="formulas" aria-labelledby="melodyHeading" hidden="">
+            <p class="melody-help" data-i18n="melody.formulaHint">The editor separates pitch intervals, note timing, contour, and harmony before combining them.</p>
+            <div class="melody-formula-grid">
+              <div><small data-i18n="melody.formulas.intervalLabel">MIDI pitch to frequency</small><code>f(m) = 440 × 2^((m − 69) / 12)</code></div>
+              <div><small data-i18n="melody.formulas.beatLabel">Beat duration</small><code>Tbeat = 60 / BPM</code></div>
+              <div><small data-i18n="melody.formulas.densityLabel">Onset density</small><code>D = note onsets / grid steps</code></div>
+              <div><small data-i18n="melody.formulas.scoreLabel">Candidate score</small><code>λp log Pp + λr log Pr + λc log Pc + λh log Ph − penalties</code></div>
+            </div>
+          </section>
+
+          <div class="melody-analysis">
+            <div><small data-i18n="melody.analysis.scaleFit">Scale fit</small><span><strong id="melodyScaleFit">—</strong><output id="melodyScalePercent">0%</output></span><i><b id="melodyScaleBar"></b></i></div>
+            <div><small data-i18n="melody.analysis.chordFit">Chord-tone coverage</small><span><strong id="melodyChordFit">—</strong><output id="melodyChordPercent">0%</output></span><i><b id="melodyChordBar"></b></i></div>
+            <div><small data-i18n="melody.analysis.coherence">Contour coherence</small><span><strong id="melodyCoherence">—</strong><output id="melodyCoherencePercent">0%</output></span><i><b id="melodyCoherenceBar"></b></i></div>
+          </div>
+        </section>
+
+      </section>
+      </section>
+
+      <section class="app-page voice-app-page" id="page-voice" data-app-page="voice" aria-labelledby="pageVoiceTitle" hidden="">
+        <div class="page-toolbar">
+          <div class="page-toolbar-title"><p class="section-kicker" data-i18n="navigation.pageKicker">PAGE</p><h2 id="pageVoiceTitle" data-i18n="navigation.titles.voice">Voice Studio</h2></div>
+          <div class="page-window-actions">
+            <label class="page-float-toggle"><input type="checkbox" data-float-toggle="voice" aria-controls="page-voice"><span data-i18n="navigation.floatLabel">Float this page over other pages</span></label>
+            <button class="page-close-button" type="button" data-page-close="voice" hidden="" data-i18n="navigation.closeWindow">Close window</button>
+          </div>
+        </div>
+
+        <section class="matrix-card voice-card" aria-labelledby="voiceHeading">
+          <div class="voice-intro">
+            <div class="voice-presence">
+              <div class="voice-orb" id="voiceOrb" data-state="ready" aria-hidden="true"><span></span></div>
+              <p class="voice-orb-label" data-i18n="voice.orbLabel">Ready when you are</p>
+              <p id="voiceStatus" class="voice-status" role="status" aria-live="polite"></p>
+              <div class="voice-transport">
+                <button id="voiceTalkButton" class="accent-button" type="button" aria-pressed="false" data-i18n-aria-label="voice.dictateLabel" aria-label="Use speech recognition to dictate a message"><span data-i18n="voice.dictate">Dictate prompt</span></button>
+                <button id="voiceStopButton" class="outline-button" type="button" data-i18n="voice.stopAudio">Stop voice</button>
+              </div>
+            </div>
+            <div class="voice-overview">
+              <div class="panel-heading compact-heading"><div><p class="section-kicker" data-i18n="voice.kicker">VOICE SESSION</p><h3 id="voiceHeading" data-i18n="voice.title">Talk through your next track</h3></div><span class="matrix-badge" data-i18n="voice.badge">VOICE + VISION</span></div>
+              <p class="voice-description" data-i18n="voice.description">Speak or type a music question, get a focused answer, and ask about an optional camera snapshot.</p>
+              <div class="voice-settings">
+                <label class="control-field" for="voiceSpeaker"><span data-i18n="voice.speaker">Reply voice</span><select id="voiceSpeaker"><option value="cartesia:3d1c4b74-e76c-434a-a644-1a13472c5f76" data-i18n="voice.voiceAmelia">Amelia · clear English</option><option value="cartesia:6fadaae2-51e7-4f5a-988c-96dc4c105c95" data-i18n="voice.voiceAakash">Aakash · conversational English</option></select></label>
+                <label class="voice-speak-toggle"><input id="voiceSpeakReplies" type="checkbox" checked=""><span data-i18n="voice.speakReplies">Speak replies aloud</span></label>
+              </div>
+              <p class="voice-privacy" data-i18n="voice.privacy">Dictation depends on your browser. AI replies use credits. Camera stays off until you start it; a captured frame uploads temporarily only when you send it with a question. Nothing is saved to your studio.</p>
+              <a class="tool-link voice-source" href="https://github.com/onegayunicorn/beat-forge-studio/blob/main/duplex-live-voice-app.zip" target="_blank" rel="noopener noreferrer" data-i18n="voice.sourceLink">View Duplex Live source archive</a>
+            </div>
+          </div>
+
+          <div class="voice-layout">
+            <section class="voice-chat" aria-labelledby="voiceTranscriptHeading">
+              <div class="voice-section-heading"><div><p class="section-kicker" data-i18n="voice.transcriptKicker">SESSION</p><h3 id="voiceTranscriptHeading" data-i18n="voice.transcriptTitle">Transcript</h3></div><div class="voice-transcript-actions"><button id="voiceExportButton" class="text-button" type="button" data-i18n="voice.export">Download</button><button id="voiceClearButton" class="text-button" type="button" data-i18n="voice.clear">Clear</button></div></div>
+              <div id="voiceEmpty" class="voice-empty" data-i18n="voice.empty">Your conversation will appear here.</div>
+              <div id="voiceTranscript" class="voice-transcript" role="log" aria-live="polite" aria-relevant="additions"></div>
+              <form id="voiceForm" class="voice-compose">
+                <label class="field-label" for="voicePrompt" data-i18n="voice.promptLabel">Message or music question</label>
+                <textarea id="voicePrompt" rows="3" maxlength="1200" data-i18n-placeholder="voice.promptPlaceholder" data-i18n-aria-label="voice.promptLabel" placeholder="Try: Give me a four-note hook in C minor…" aria-label="Message or music question"></textarea>
+                <div class="voice-compose-footer"><span data-i18n="voice.promptHint">Up to 1,200 characters · press Dictate to use your microphone</span><button id="voiceSendButton" class="accent-button" type="submit" data-i18n="voice.send">Send message</button></div>
+              </form>
+            </section>
+
+            <aside class="voice-camera-card" aria-labelledby="voiceCameraHeading">
+              <div class="voice-section-heading"><div><p class="section-kicker" data-i18n="voice.cameraKicker">VISUAL CONTEXT</p><h3 id="voiceCameraHeading" data-i18n="voice.cameraTitle">Camera snapshot</h3></div></div>
+              <p class="voice-camera-copy" data-i18n="voice.cameraPrivacy">Camera access is opt-in. Capture a frame, then send a question to attach it temporarily.</p>
+              <video id="voiceCameraPreview" class="voice-camera-preview" playsinline="" muted="" hidden="" data-i18n-aria-label="voice.cameraPreviewLabel" aria-label="Live camera preview"></video>
+              <div id="voiceSnapshotWrap" class="voice-snapshot-wrap" hidden=""><img id="voiceSnapshot" alt="Captured camera frame attached to your next message" data-i18n-alt="voice.snapshotAlt"><button id="voiceRemoveSnapshot" class="text-button" type="button" data-i18n="voice.removeSnapshot">Remove snapshot</button></div>
+              <div class="voice-camera-actions"><button id="voiceCameraButton" class="outline-button" type="button" data-i18n="voice.cameraStart">Start camera</button><button id="voiceCameraStopButton" class="outline-button" type="button" hidden="" data-i18n="voice.cameraStop">Stop camera</button><button id="voiceCaptureButton" class="accent-button" type="button" hidden="" data-i18n="voice.capture">Capture frame</button></div>
+              <p class="voice-camera-hint" data-i18n="voice.cameraHint">A snapshot is not uploaded until you send your next prompt.</p>
+            </aside>
+          </div>
+        </section>
+      </section>
+
+      <section class="app-page" id="page-adult" data-app-page="adult" aria-labelledby="pageAdultTitle" hidden="">
+        <div class="page-toolbar">
+          <div class="page-toolbar-title"><p class="section-kicker" data-i18n="navigation.pageKicker">PAGE</p><h2 id="pageAdultTitle" data-i18n="navigation.titles.adult">18+ Desk</h2></div>
+          <div class="page-window-actions">
+            <label class="page-float-toggle"><input type="checkbox" data-float-toggle="adult" aria-controls="page-adult"><span data-i18n="navigation.floatLabel">Float this page over other pages</span></label>
+            <button class="page-close-button" type="button" data-page-close="adult" hidden="" data-i18n="navigation.closeWindow">Close window</button>
+          </div>
+        </div>
+
+        <section class="matrix-card adult-studio-card" aria-labelledby="adultStudioHeading">
+          <div class="panel-heading compact-heading">
+            <div><p class="section-kicker" data-i18n="adult.kicker">18+ DESK</p><h3 id="adultStudioHeading" data-i18n="adult.title">Explicit music &amp; mature clips</h3></div>
+            <span class="round-count adult-round-count" data-i18n="adult.badge">18+ ONLY</span>
+          </div>
+
+          <div id="adultGate" class="adult-gate">
+            <div class="adult-gate-copy">
+              <span class="age-mark" aria-hidden="true">18+</span>
+              <div><strong data-i18n="adult.gate.title">Age check before entry</strong><p data-i18n="adult.gate.description">Enter your birth date and confirm you are at least 18 to open this local workspace.</p></div>
+            </div>
+            <div class="adult-gate-form">
+              <label class="control-field" for="adultBirthDate"><span data-i18n="adult.gate.birthDate">Date of birth</span><input id="adultBirthDate" type="date" autocomplete="off" data-i18n-aria-label="adult.gate.birthDateLabel" aria-label="Date of birth for the local 18+ check"></label>
+              <label class="adult-confirm"><input id="adultConfirm" type="checkbox"><span data-i18n="adult.gate.confirm">I confirm that I am at least 18 years old.</span></label>
+              <button id="adultUnlockButton" class="accent-button" type="button" disabled="" data-i18n="adult.gate.unlock">Unlock 18+ area</button>
+            </div>
+            <p id="adultGateStatus" class="tool-status adult-status" role="status" aria-live="polite"></p>
+            <p class="adult-privacy-note" data-i18n="adult.gate.disclaimer">This is a local self-attestation gate, not verified age or identity. Your birth date is cleared after the check and is not sent or saved. Do not enter a password or ID number.</p>
+          </div>
+
+          <div id="adultTools" hidden="">
+            <div class="adult-tools-head">
+              <p data-i18n="adult.unlockedHint">These tools work with text and media you provide. Nothing is uploaded or generated here.</p>
+              <div><span id="adultAccessStatus" class="tool-status adult-status" role="status" aria-live="polite"></span><button id="lockAdultButton" class="outline-button" type="button" data-i18n="adult.lock">Lock and clear this desk</button></div>
+            </div>
+
+            <div class="adult-module-grid">
+              <section class="adult-module explicit-module" aria-labelledby="explicitMusicHeading">
+                <div class="adult-module-heading"><div><p class="section-kicker" data-i18n="adult.music.kicker">EXPLICIT MUSIC</p><h4 id="explicitMusicHeading" data-i18n="adult.music.title">Lyric &amp; content label desk</h4></div><span id="explicitBadge" class="explicit-badge"></span></div>
+                <p class="adult-module-copy" data-i18n="adult.music.description">Write or review your own lyrics and export a labeled draft. This tool does not generate or publish lyrics.</p>
+                <label class="control-field" for="explicitTrackTitle"><span data-i18n="adult.music.trackTitle">Track title</span><input id="explicitTrackTitle" type="text" maxlength="100" autocomplete="off" data-i18n-placeholder="adult.music.titlePlaceholder" placeholder="Name this draft"></label>
+                <label class="control-field" for="contentRating"><span data-i18n="adult.music.contentLabel">Content label</span><select id="contentRating" data-i18n-aria-label="adult.music.contentLabelAria" aria-label="Content advisory label for this draft"><option value="explicit" data-i18n="adult.music.labels.explicit">Explicit / Parental advisory</option><option value="clean" data-i18n="adult.music.labels.clean">Clean</option><option value="instrumental" data-i18n="adult.music.labels.instrumental">Instrumental</option></select></label>
+                <label class="field-label" for="explicitLyrics" data-i18n="adult.music.lyricsLabel">Lyrics or release notes</label>
+                <textarea id="explicitLyrics" rows="7" maxlength="5000" data-i18n-placeholder="adult.music.lyricsPlaceholder" placeholder="Write or paste text you want to review…"></textarea>
+                <div class="lyric-count"><span id="lyricsCount">0 / 5000</span><span data-i18n="adult.music.localOnly">Draft stays in memory until you leave or clear it.</span></div>
+                <div class="tool-button-row adult-action-row"><button id="downloadExplicitDraftButton" class="accent-button" type="button" data-i18n="adult.music.downloadDraft">Download labeled draft</button><button id="clearExplicitDraftButton" class="outline-button" type="button" data-i18n="adult.music.clearDraft">Clear draft</button></div>
+                <p id="explicitStatus" class="tool-status adult-status" role="status" aria-live="polite"></p>
+              </section>
+
+              <section class="adult-module clip-module" aria-labelledby="adultClipsHeading">
+                <div class="adult-module-heading"><div><p class="section-kicker" data-i18n="adult.clips.kicker">PRIVATE CLIP PLAYER</p><h4 id="adultClipsHeading" data-i18n="adult.clips.title">Local audio &amp; video clips</h4></div><span class="round-count" id="clipCount">0 clips</span></div>
+                <p class="adult-module-copy" data-i18n="adult.clips.description">Play MP3, MP4, and WebM files from this device. Clips are never uploaded or stored between sessions.</p>
+                <label class="adult-drop-zone" id="adultDropZone" for="adultMediaInput">
+                  <span class="clip-upload-mark" aria-hidden="true">+</span><strong data-i18n="adult.clips.dropTitle">Drop clips here or browse</strong><small data-i18n="adult.clips.dropHint">Audio and video, up to 250 MB per file</small>
+                  <input id="adultMediaInput" type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,video/mp4,video/webm,.mp3,.m4a,.wav,.ogg,.mp4,.m4v,.webm" multiple="" hidden="" data-i18n-aria-label="adult.clips.uploadLabel" aria-label="Choose local audio or video clips">
+                </label>
+                <div class="clip-queue-head"><span data-i18n="adult.clips.queueTitle">Clip queue</span><button id="clipClearAllButton" class="text-button" type="button" disabled="" data-i18n="adult.clips.clearAll">Clear queue</button></div>
+                <p id="clipEmptyState" class="clip-empty" hidden="" data-i18n="adult.clips.empty">No clips added. Choose a local audio or video file to begin.</p>
+                <ul id="clipQueue" class="clip-queue" data-i18n-aria-label="adult.clips.queueLabel" aria-label="Local clip queue"></ul>
+                <div class="clip-player-wrap">
+                  <video id="adultVideoPlayer" controls="" playsinline="" preload="metadata" hidden="" data-i18n-aria-label="adult.clips.videoPlayerLabel" aria-label="Local video clip player with browser controls"></video>
+                  <audio id="adultAudioPlayer" controls="" preload="metadata" hidden="" data-i18n-aria-label="adult.clips.audioPlayerLabel" aria-label="Local audio clip player with browser controls"></audio>
+                </div>
+                <div class="clip-transport" aria-label="Selected clip and queue playback controls" data-i18n-aria-label="adult.clips.transportLabel">
+                  <button id="clipPlayButton" class="accent-button" type="button" disabled="" data-i18n="adult.clips.playSelected">Play selected</button><button id="clipPauseButton" class="outline-button" type="button" disabled="" data-i18n="adult.clips.pauseSelected">Pause</button><button id="clipStopButton" class="outline-button" type="button" disabled="" data-i18n="adult.clips.stopSelected">Stop</button>
+                  <button id="clipPlayAllButton" class="outline-button" type="button" disabled="" data-i18n="adult.clips.playAll">Play all</button><button id="clipPauseAllButton" class="outline-button" type="button" disabled="" data-i18n="adult.clips.pauseAll">Pause queue</button><button id="clipStopAllButton" class="outline-button" type="button" disabled="" data-i18n="adult.clips.stopAll">Stop queue</button>
+                </div>
+                <div class="clip-options">
+                  <label for="clipVolume"><span data-i18n="adult.clips.volume">Volume</span><input id="clipVolume" type="range" min="0" max="100" value="80" disabled="" data-i18n-aria-label="adult.clips.volumeLabel" aria-label="Clip playback volume"></label>
+                  <label for="clipSpeed"><span data-i18n="adult.clips.speed">Speed</span><select id="clipSpeed" disabled="" data-i18n-aria-label="adult.clips.speedLabel" aria-label="Clip playback speed"><option value="0.75">0.75×</option><option value="1" selected="">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+                  <button id="clipMuteButton" class="outline-button" type="button" disabled=""></button>
+                </div>
+                <div class="clip-seek-row"><input id="clipSeek" type="range" min="0" max="1000" value="0" disabled="" data-i18n-aria-label="adult.clips.seekLabel" aria-label="Seek within the current clip"><span id="clipTime">0:00 / 0:00</span></div>
+                <p id="clipStatus" class="tool-status adult-status" role="status" aria-live="polite"></p>
+                <p class="adult-privacy-note" data-i18n="adult.clips.rightsNote">Only open files you have the right to use. Playback stays in this browser; no clip is sent to the app or a server.</p>
+              </section>
+            </div>
+          </div>
+        </section>
+
+      </section>
+
+      <section class="app-page" id="page-export" data-app-page="export" aria-labelledby="pageExportTitle" hidden="">
+        <div class="page-toolbar">
+          <div class="page-toolbar-title"><p class="section-kicker" data-i18n="navigation.pageKicker">PAGE</p><h2 id="pageExportTitle" data-i18n="navigation.titles.export">Export &amp; checks</h2></div>
+          <div class="page-window-actions">
+            <label class="page-float-toggle"><input type="checkbox" data-float-toggle="export" aria-controls="page-export"><span data-i18n="navigation.floatLabel">Float this page over other pages</span></label>
+            <button class="page-close-button" type="button" data-page-close="export" hidden="" data-i18n="navigation.closeWindow">Close window</button>
+          </div>
+        </div>
+
+        <section class="matrix-card audit-card" aria-labelledby="studioAuditHeading">
+          <div class="panel-heading compact-heading">
+            <div><p class="section-kicker" data-i18n="matrix.creator.auditKicker">STUDIO CHECK</p><h3 id="studioAuditHeading" data-i18n="matrix.creator.auditTitle">Local feature audit</h3></div>
+            <button id="runStudioAuditButton" class="outline-button" type="button" data-i18n="matrix.creator.runAudit">Run checks</button>
+          </div>
+          <ul id="studioAuditResults" class="audit-results" aria-live="polite"></ul>
+          <p id="studioAuditStatus" class="tool-status" role="status" aria-live="polite" data-i18n="matrix.creator.auditPending">Checks run locally. AI generation, TTS playback, and YouTube access require a user action.</p>
+        </section>
+
+        <section class="matrix-card export-card" aria-labelledby="exportHeading">
+          <div class="panel-heading compact-heading">
+            <div><p class="section-kicker" data-i18n="matrix.exportKicker">EXPORT DESK</p><h3 id="exportHeading" data-i18n="matrix.exportTitle">Download the whole session</h3></div>
+            <span class="matrix-badge" data-i18n="matrix.exportBadge">NO SERVER REQUIRED</span>
+          </div>
+          <div class="export-grid">
+            <button id="downloadPatternButton" class="export-tile" type="button"><span class="export-icon">JSON</span><span><strong data-i18n="matrix.downloadPattern">Pattern JSON</strong><small data-i18n="matrix.downloadPatternHint">Settings and step data</small></span></button>
+            <button id="downloadMidiButton" class="export-tile" type="button"><span class="export-icon">MIDI</span><span><strong data-i18n="matrix.downloadMidi">MIDI loop</strong><small data-i18n="matrix.downloadMidiHint">Sequencer notes</small></span></button>
+            <button id="downloadWavButton" class="export-tile" type="button"><span class="export-icon">WAV</span><span><strong data-i18n="matrix.downloadWav">WAV preview</strong><small data-i18n="matrix.downloadWavHint">Rendered offline audio</small></span></button>
+            <button id="downloadAllButton" class="export-tile featured" type="button"><span class="export-icon">ALL</span><span><strong data-i18n="matrix.downloadAll">Download all content</strong><small data-i18n="matrix.downloadAllHint">Pattern, MIDI, WAV, and uploads</small></span></button>
+          </div>
+          <p id="exportStatus" class="export-status" role="status" aria-live="polite" data-i18n="matrix.exportReady">Ready to export your local session.</p>
+        </section>
+
+      </section>
+
+      <section class="app-page" id="page-publish" data-app-page="publish" aria-labelledby="pagePublishTitle" hidden="">
+        <div class="page-toolbar">
+          <div class="page-toolbar-title"><p class="section-kicker" data-i18n="navigation.pageKicker">PAGE</p><h2 id="pagePublishTitle" data-i18n="navigation.titles.publish">Publish</h2></div>
+          <div class="page-window-actions">
+            <label class="page-float-toggle"><input type="checkbox" data-float-toggle="publish" aria-controls="page-publish"><span data-i18n="navigation.floatLabel">Float this page over other pages</span></label>
+            <button class="page-close-button" type="button" data-page-close="publish" hidden="" data-i18n="navigation.closeWindow">Close window</button>
+          </div>
+        </div>
+
+        <section class="matrix-card publisher-card" id="publisherPanel" aria-labelledby="publisherHeading">
+          <div class="panel-heading compact-heading">
+            <div><p class="section-kicker" data-i18n="publisher.kicker">GITHUB SHIPPING DESK</p><h3 id="publisherHeading" data-i18n="publisher.title">Connect, commit, and host</h3></div>
+            <span class="matrix-badge" data-i18n="publisher.badge">SOURCE CONTROL</span>
+          </div>
+
+          <div class="github-brand-row">
+            <a class="github-brand" href="https://github.com/onegayunicorn" target="_blank" rel="noopener noreferrer" data-i18n-aria-label="publisher.profileLabel" aria-label="GitHub profile for onegayunicorn">
+              <span class="github-avatar-wrap"><img id="githubAvatar" src="https://github.com/onegayunicorn.png?size=96" alt="" loading="lazy" referrerpolicy="no-referrer"><span id="githubAvatarFallback" class="github-avatar-fallback" hidden="" aria-hidden="true">GH</span></span>
+              <span><strong data-i18n="publisher.brandName">GitHub · onegayunicorn</strong><small data-i18n="publisher.brandHint">Project profile · onegayunicorn/beat-forge-studio</small></span>
+            </a>
+            <a class="tool-link github-profile-link" href="https://github.com/onegayunicorn" target="_blank" rel="noopener noreferrer" data-i18n="publisher.viewProfile">View profile</a>
+          </div>
+
+          <div class="publish-fields">
+            <label class="control-field" for="githubOwner"><span data-i18n="publisher.owner">Owner</span><input id="githubOwner" type="text" value="onegayunicorn" maxlength="39" autocomplete="off" data-i18n-aria-label="publisher.ownerLabel" aria-label="GitHub repository owner or organization"></label>
+            <label class="control-field" for="githubRepo"><span data-i18n="publisher.repository">Repository</span><input id="githubRepo" type="text" value="beat-forge-studio" maxlength="100" autocomplete="off" data-i18n-aria-label="publisher.repositoryLabel" aria-label="GitHub repository name"></label>
+            <label class="control-field full-span" for="githubBranch"><span data-i18n="publisher.branch">Branch</span><input id="githubBranch" type="text" maxlength="100" placeholder="Use the repository default branch" autocomplete="off" data-i18n-placeholder="publisher.branchPlaceholder" data-i18n-aria-label="publisher.branchLabel" aria-label="Target branch; leave blank to use the repository default"></label>
+          </div>
+
+          <label class="field-label" for="githubToken" data-i18n="publisher.token">Fine-grained GitHub token</label>
+          <input id="githubToken" class="github-token" type="password" maxlength="512" autocomplete="off" spellcheck="false" data-i18n-placeholder="publisher.tokenPlaceholder" data-i18n-aria-label="publisher.tokenLabel" placeholder="Paste a repository-scoped token" aria-label="Fine-grained GitHub personal access token">
+          <p class="tool-status token-help" data-i18n="publisher.tokenHelp">Create a fine-grained token limited to this repository. Grant Contents: Read and write; add Pages: Read and write to host. It is sent only to api.github.com, kept in memory, and cleared when disconnected or when this page closes. Never share it in chat.</p>
+          <div class="tool-button-row publisher-buttons">
+            <button id="githubConnectButton" class="outline-button" type="button" data-i18n="publisher.connect">Verify &amp; connect</button>
+            <button id="githubDisconnectButton" class="outline-button" type="button" hidden="" data-i18n="publisher.disconnect">Disconnect</button>
+          </div>
+          <p id="githubStatus" class="tool-status" role="status" aria-live="polite" data-i18n="publisher.notConnected">Not connected. Your token is never saved by this app.</p>
+
+          <div class="publish-action-block">
+            <label class="field-label" for="githubCommitMessage" data-i18n="publisher.commitMessage">Commit message</label>
+            <input id="githubCommitMessage" type="text" maxlength="120" value="Publish Beat Forge Studio" data-i18n-aria-label="publisher.commitMessageLabel" aria-label="Git commit message">
+            <button id="githubPushButton" class="accent-button wide-action" type="button" disabled="" data-i18n="publisher.push">Push app files &amp; commit</button>
+            <p class="tool-status" data-i18n="publisher.pushHint">Publishes the app source and PWA shell only. Same-name files are replaced; unrelated repository files remain. User uploads and tokens are excluded.</p>
+            <a id="githubCommitLink" class="tool-link" href="#" target="_blank" rel="noopener noreferrer" hidden=""></a>
+          </div>
+
+          <div class="publish-action-block hosting-block">
+            <div class="publish-subheading"><strong data-i18n="publisher.hostTitle">Host the studio</strong><small data-i18n="publisher.hostHint">Configure GitHub Pages on the selected branch.</small></div>
+            <div class="tool-button-row publisher-buttons"><button id="githubPagesButton" class="outline-button" type="button" disabled="" data-i18n="publisher.host">Host on GitHub Pages</button><a id="githubPagesLink" class="tool-link" href="#" target="_blank" rel="noopener noreferrer" hidden="" data-i18n="publisher.openHosted">Open hosted app</a></div>
+            <p id="githubPagesStatus" class="tool-status" role="status" aria-live="polite" data-i18n="publisher.pagesReady">Connect first. Hosting requires Pages read/write permission.</p>
+          </div>
+
+          <div class="publish-action-block install-block">
+            <div class="publish-subheading"><strong data-i18n="publisher.installTitle">Install as an app</strong><small data-i18n="publisher.installHint">After hosting over HTTPS, install from the browser prompt or menu.</small></div>
+            <div class="tool-button-row publisher-buttons"><button id="pwaInstallButton" class="accent-button" type="button" data-i18n="publisher.install">Install app</button></div>
+            <p id="pwaStatus" class="tool-status" role="status" aria-live="polite" data-i18n="publisher.pwa.instructions">The install prompt appears only on a compatible HTTPS page. Otherwise use the browser menu and choose Install app or Add to Home Screen.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+    <nav id="bottomPageNav" class="bottom-page-nav" data-i18n-aria-label="navigation.barLabel" aria-label="Studio pages">
+      <button class="page-nav-button active" type="button" data-page-target="beat" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-7m5 7V8"></path></svg><span data-i18n="navigation.pages.beat">Beat</span>
+      </button>
+      <button class="page-nav-button" type="button" data-page-target="music">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg><span data-i18n="navigation.pages.music">Music</span>
+      </button>
+      <button class="page-nav-button" type="button" data-page-target="voice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-7v4a4 4 0 0 0 8 0V7M5 11v1a7 7 0 0 0 14 0v-1m-7 8v2m-4 0h8"></path></svg><span data-i18n="navigation.pages.voice">Voice</span>
+      </button>
+      <button class="page-nav-button" type="button" data-page-target="adult">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.8-2.9 8.2-7 10-4.1-1.8-7-5.2-7-10V6z"></path><path d="M9 10h6m-6 4h6"></path></svg><span data-i18n="navigation.pages.adult">18+</span>
+      </button>
+      <button class="page-nav-button" type="button" data-page-target="export">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3"></path></svg><span data-i18n="navigation.pages.export">Export</span>
+      </button>
+      <button class="page-nav-button" type="button" data-page-target="publish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V4h10l4 4v12zM15 4v5h4M9 14h6M9 17h6"></path></svg><span data-i18n="navigation.pages.publish">Publish</span>
+      </button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  
+<script>
+(function() {
+  'use strict';
+
+  // Prevent double-initialization
+  if (window.__miniappPreviewInstrumented) return;
+  window.__miniappPreviewInstrumented = true;
+
+  var MAX_MESSAGE_LENGTH = 2000;
+  var MAX_MESSAGES_PER_ENTRY = 10;
+  var MAX_BUFFER_ENTRIES = 500;
+
+  function generateSessionId() {
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        var hex = '';
+        for (var i = 0; i < bytes.length; i++) {
+          var h = bytes[i].toString(16);
+          if (h.length === 1) h = '0' + h;
+          hex += h;
+        }
+        return hex;
+      }
+    } catch (e) {}
+    return String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+  }
+
+  var sessionId = generateSessionId();
+  var seq = 0;
+  var buffer = [];
+  // Set when signalReady() fires; null until then. Ships in the backlog
+  // snapshot so the builder can tell a booted app from a dead shell.
+  var readyAt = null;
+
+  // Boot snapshot computed at backlog-request time: visible text volume and
+  // interactive element count are the hardened boot criteria (an app with a
+  // silent console but ~0 text and 0 interactive elements is a broken shell).
+  function computeSnapshot() {
+    try {
+      return {
+        bodyTextChars: (document.body ? document.body.innerText.trim().length : 0),
+        interactiveCount: document.querySelectorAll('button, a[href], input, select, textarea, [role="button"]').length,
+        readyAt: readyAt
+      };
+    } catch (e) {
+      return { bodyTextChars: 0, interactiveCount: 0, readyAt: readyAt };
+    }
+  }
+
+  function clampBuffer() {
+    if (buffer.length > MAX_BUFFER_ENTRIES) {
+      buffer.splice(0, buffer.length - MAX_BUFFER_ENTRIES);
+    }
+  }
+
+  // Helper to safely stringify and truncate messages
+  function safeStringify(val) {
+    if (val === null) return 'null';
+    if (val === undefined) return 'undefined';
+    if (typeof val === 'string') {
+      return val.length > MAX_MESSAGE_LENGTH
+        ? val.slice(0, MAX_MESSAGE_LENGTH) + '...'
+        : val;
+    }
+    if (typeof val === 'number' || typeof val === 'boolean') {
+      return String(val);
+    }
+    if (val instanceof Error) {
+      return val.stack || val.message || String(val);
+    }
+    try {
+      var str = JSON.stringify(val, null, 2);
+      return str.length > MAX_MESSAGE_LENGTH
+        ? str.slice(0, MAX_MESSAGE_LENGTH) + '...'
+        : str;
+    } catch (e) {
+      try {
+        return String(val);
+      } catch (e2) {
+        return '[Unserializable]';
+      }
+    }
+  }
+
+  function postToParent(payload, targetOrigin) {
+    if (!window.parent || window.parent === window) return;
+    try {
+      window.parent.postMessage(payload, targetOrigin || '*');
+    } catch (e) {
+      // Silently ignore postMessage errors
+    }
+  }
+
+  function record(level, messages, meta) {
+    seq += 1;
+    var entry = {
+      type: 'miniapp-console',
+      sessionId: sessionId,
+      seq: seq,
+      level: level,
+      messages: messages,
+      ts: Date.now()
+    };
+    if (meta && typeof meta === 'object') {
+      entry.meta = meta;
+    }
+    buffer.push(entry);
+    clampBuffer();
+    postToParent(entry, '*');
+  }
+
+  function recordArgs(level, args, meta) {
+    var messages = [];
+    var len = Math.min(args.length, MAX_MESSAGES_PER_ENTRY);
+    for (var i = 0; i < len; i++) {
+      messages.push(safeStringify(args[i]));
+    }
+    if (args.length > MAX_MESSAGES_PER_ENTRY) {
+      messages.push('... and ' + (args.length - MAX_MESSAGES_PER_ENTRY) + ' more');
+    }
+    record(level, messages, meta);
+  }
+
+  // Save original console methods
+  var origLog = console.log;
+  var origWarn = console.warn;
+  var origError = console.error;
+
+  // Override console methods
+  console.log = function() {
+    recordArgs('log', arguments);
+    return origLog.apply(console, arguments);
+  };
+
+  console.warn = function() {
+    recordArgs('warn', arguments);
+    return origWarn.apply(console, arguments);
+  };
+
+  console.error = function() {
+    recordArgs('error', arguments);
+    return origError.apply(console, arguments);
+  };
+
+  function formatResourceTarget(target) {
+    try {
+      if (!target) return null;
+      var tag = (target.tagName || '').toString().toLowerCase();
+      var url = '';
+      if (tag === 'script') url = target.src || '';
+      else if (tag === 'link') url = target.href || '';
+      else if (tag === 'img') url = target.src || '';
+      else if (tag === 'audio' || tag === 'video') url = target.src || '';
+      else url = target.src || target.href || '';
+      return { tag: tag || 'unknown', url: url || '' };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function onCaptureError(event) {
+    try {
+      // Resource load errors: event.target is the element that failed to load.
+      if (event && event.target && event.target !== window) {
+        var info = formatResourceTarget(event.target);
+        if (info) {
+          record(
+            'error',
+            ['Resource failed to load: ' + info.tag + ' ' + info.url],
+            { kind: 'resource-error', tag: info.tag, url: info.url }
+          );
+          return;
+        }
+      }
+
+      // Some browsers also deliver ErrorEvent objects here.
+      if (event && typeof event.message === 'string') {
+        var message = event.message || 'Unknown error';
+        var source = event.filename || '';
+        var line = event.lineno || 0;
+        var col = event.colno || 0;
+        var stack = event.error && event.error.stack ? event.error.stack : '';
+
+        var errorMsg = message;
+        if (source) {
+          errorMsg += ' at ' + source;
+          if (line) {
+            errorMsg += ':' + line;
+            if (col) errorMsg += ':' + col;
+          }
+        }
+        if (stack && errorMsg.indexOf(stack) === -1) {
+          errorMsg += '\n' + stack;
+        }
+
+        record('error', [errorMsg], {
+          kind: 'js-error-event',
+          filename: source,
+          lineno: line,
+          colno: col
+        });
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Capture resource load errors (and some JS errors) in capture phase.
+  window.addEventListener('error', onCaptureError, true);
+
+  // Capture unhandled promise rejections
+  window.addEventListener('unhandledrejection', function(event) {
+    var reason = event.reason;
+    var message = 'Unhandled Promise Rejection: ';
+
+    if (reason instanceof Error) {
+      message += reason.stack || reason.message || String(reason);
+    } else {
+      message += safeStringify(reason);
+    }
+
+    record('error', [message], { kind: 'unhandledrejection' });
+  });
+
+  // Capture CSP violations when supported (JS-only)
+  try {
+    document.addEventListener('securitypolicyviolation', function(event) {
+      try {
+        var violated = event.violatedDirective || event.effectiveDirective || '';
+        var blocked = event.blockedURI || '';
+        var srcFile = event.sourceFile || '';
+        var line = event.lineNumber || 0;
+        var col = event.columnNumber || 0;
+        var sample = event.sample || '';
+        var msg = 'CSP Violation: ' + violated;
+        if (blocked) msg += ' blocked=' + blocked;
+        if (srcFile) {
+          msg += ' at ' + srcFile;
+          if (line) {
+            msg += ':' + line;
+            if (col) msg += ':' + col;
+          }
+        }
+        if (sample) msg += ' sample=' + sample;
+
+        record('error', [msg], {
+          kind: 'csp-violation',
+          violatedDirective: violated,
+          blockedURI: blocked,
+          sourceFile: srcFile,
+          lineNumber: line,
+          columnNumber: col,
+          disposition: event.disposition || ''
+        });
+      } catch (e) {}
+    });
+  } catch (e) {}
+
+  // Worker / SharedWorker error capture (best-effort)
+  function attachWorkerListeners(workerLike, scriptUrl, workerKind) {
+    if (!workerLike || !workerLike.addEventListener) return;
+    try {
+      workerLike.addEventListener('error', function(ev) {
+        try {
+          var msg = ev && ev.message ? String(ev.message) : 'Worker error';
+          var file = ev && ev.filename ? String(ev.filename) : '';
+          var line = ev && ev.lineno ? Number(ev.lineno) : 0;
+          var col = ev && ev.colno ? Number(ev.colno) : 0;
+          var stack = ev && ev.error && ev.error.stack ? String(ev.error.stack) : '';
+
+          var combined = msg;
+          if (file) {
+            combined += ' at ' + file;
+            if (line) {
+              combined += ':' + line;
+              if (col) combined += ':' + col;
+            }
+          }
+          if (stack && combined.indexOf(stack) === -1) {
+            combined += '\n' + stack;
+          }
+
+          record('error', [combined], {
+            kind: 'worker-error',
+            workerKind: workerKind,
+            scriptUrl: scriptUrl || ''
+          });
+        } catch (e) {}
+      });
+
+      workerLike.addEventListener('messageerror', function() {
+        record('error', ['Worker messageerror'], {
+          kind: 'worker-messageerror',
+          workerKind: workerKind,
+          scriptUrl: scriptUrl || ''
+        });
+      });
+    } catch (e) {}
+  }
+
+  var patchedWorkers = { worker: false, sharedworker: false };
+
+  function patchWorkerConstructor(name) {
+    try {
+      if (name === 'Worker' && patchedWorkers.worker) return;
+      if (name === 'SharedWorker' && patchedWorkers.sharedworker) return;
+
+      var Original = window[name];
+      if (typeof Original !== 'function') return;
+
+      function Patched(scriptURL, options) {
+        var instance = new Original(scriptURL, options);
+        try {
+          if (name === 'SharedWorker') {
+            attachWorkerListeners(instance, scriptURL, 'sharedworker');
+            if (instance.port) {
+              attachWorkerListeners(instance.port, scriptURL, 'sharedworker-port');
+            }
+          } else {
+            attachWorkerListeners(instance, scriptURL, 'worker');
+          }
+        } catch (e) {}
+        return instance;
+      }
+
+      Patched.prototype = Original.prototype;
+      try {
+        Object.setPrototypeOf(Patched, Original);
+      } catch (e) {}
+
+      window[name] = Patched;
+
+      if (name === 'Worker') patchedWorkers.worker = true;
+      if (name === 'SharedWorker') patchedWorkers.sharedworker = true;
+    } catch (e) {}
+  }
+
+  patchWorkerConstructor('Worker');
+  patchWorkerConstructor('SharedWorker');
+
+  // Handle screenshot requests from parent
+  var html2canvasPromise = null;
+
+  function ensureHtml2Canvas() {
+    if (typeof html2canvas === 'function') {
+      return Promise.resolve(html2canvas);
+    }
+    if (html2canvasPromise) return html2canvasPromise;
+
+    html2canvasPromise = new Promise(function(resolve, reject) {
+      try {
+        var script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        script.async = true;
+        script.onload = function() {
+          if (typeof html2canvas === 'function') {
+            resolve(html2canvas);
+          } else {
+            reject(new Error('html2canvas loaded but not available'));
+          }
+        };
+        script.onerror = function() {
+          reject(new Error('Failed to load html2canvas'));
+        };
+        (document.head || document.documentElement || document.body).appendChild(script);
+      } catch (e) {
+        reject(e);
+      }
+    });
+
+    return html2canvasPromise;
+  }
+
+  window.addEventListener('message', function(event) {
+    // Only respond to parent window
+    if (event.source !== window.parent) return;
+
+    if (event.data && event.data.type === 'miniapp-parent-request-backlog') {
+      try {
+        postToParent({
+          type: 'miniapp-console-backlog',
+          sessionId: sessionId,
+          lastSeq: seq,
+          entries: buffer.slice(0),
+          snapshot: computeSnapshot(),
+          ts: Date.now()
+        }, event.origin || '*');
+      } catch (e) {}
+      return;
+    }
+
+    if (!event.data || event.data.type !== 'request-miniapp-screenshot') return;
+
+    // Check if html2canvas is available
+    // Capture screenshot
+    ensureHtml2Canvas()
+      .then(function() {
+        return html2canvas(document.body, {
+          useCORS: true,
+          allowTaint: true,
+          scale: window.devicePixelRatio || 1,
+          logging: false,
+          backgroundColor: null
+        });
+      })
+      .then(function(canvas) {
+        var dataUrl = canvas.toDataURL('image/png');
+        try {
+          event.source.postMessage({
+            type: 'miniapp-screenshot',
+            imageDataUrl: dataUrl,
+            ts: Date.now()
+          }, event.origin || '*');
+        } catch (e) {
+          try {
+            event.source.postMessage({
+              type: 'miniapp-screenshot-error',
+              error: 'Failed to send screenshot: ' + String(e)
+            }, event.origin || '*');
+          } catch (e2) {}
+        }
+      })
+      .catch(function(err) {
+        try {
+          event.source.postMessage({
+            type: 'miniapp-screenshot-error',
+            error: String(err)
+          }, event.origin || '*');
+        } catch (e) {}
+      });
+  });
+
+  // Signal that the preview is ready
+  function signalReady() {
+    try {
+      readyAt = Math.round(performance.now());
+    } catch (e) {}
+    if (!window.parent || window.parent === window) return;
+    try {
+      window.parent.postMessage({
+        type: 'miniapp-preview-ready',
+        sessionId: sessionId,
+        ts: Date.now()
+      }, '*');
+    } catch (e) {}
+  }
+
+  // Signal ready on DOMContentLoaded or immediately if already loaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', signalReady);
+  } else {
+    // DOM already loaded, signal ready after a small delay to ensure scripts have run
+    setTimeout(signalReady, 100);
+  }
+})();
+</script><script src="https://miniapps.ai/sdk/miniapps-ai-v1.js"></script><script src="https://miniapps.ai/sdk/miniapp-i18n-v1.js"></script><script type="module" src="main.js"></script>
+
+</body></html>
